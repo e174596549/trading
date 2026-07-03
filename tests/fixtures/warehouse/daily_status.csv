@@ -1,0 +1,5 @@
+trade_date,instrument_id,is_suspended,is_st,is_limit_up,is_limit_down,is_tradeable,turnover,listed_days
+2026-01-02,600000,false,false,false,false,true,0.02,6000
+2026-01-02,000001,false,false,false,false,true,0.03,7000
+2026-01-05,600000,false,false,false,false,true,0.025,6001
+2026-01-05,000001,false,false,false,false,true,0.028,7001

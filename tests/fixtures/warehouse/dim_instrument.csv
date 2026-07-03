@@ -1,0 +1,3 @@
+instrument_id,qlib_code,rqalpha_code,exchange,list_date,is_active
+600000,SH600000,600000.XSHG,SH,1999-11-10,true
+000001,SZ000001,000001.XSHE,SZ,1991-04-03,true

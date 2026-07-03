@@ -1,0 +1,67 @@
+experiment:
+  name: frozen_signal_to_rqalpha_mvp
+  mvp_stage: MVP-2
+  warehouse_validation_mode: mvp_frozen_signal
+  strategy_name: frozen-alpha-high-vol-v1-csi300-csi500-hold5
+
+signal:
+  source: ${FROZEN_STRATEGY_ROOT}/csi300_csi500_replay/signals/gen_003_018_6b83555d_csi300_csi500_test.pkl
+  source_sha256: 79646f9afb73ae9dff023cc8e5d9d7fd6c17e4033cc090be7de76c355a9cb242
+  score_name: score
+  index_names:
+    - datetime
+    - instrument
+
+portfolio:
+  portfolio_version: frozen-alpha-high-vol-v1-csi300-csi500-hold5
+  topk: 5
+  holding_period: 5
+  holding_period_unit: trading_day
+  rebalance_signal_policy: use_signal_date_gate
+  entry_policy: next_trade_date_top5_equal_weight
+  exit_policy: cash_only_when_non_high_vol_or_forced_liquidation
+  overlap_policy: no_lot_overlap_first_validation
+  rebalance_policy: hold5_as_rebalance_interval
+  weight_policy: equal_weight_long_only
+  gate_priority: gate_over_hold_interval
+  comparison_versions:
+    - portfolio_version: frozen-alpha-high-vol-v1-csi300-csi500-hold10
+      holding_period: 10
+      purpose: hold_period_sensitivity
+    - portfolio_version: frozen-alpha-high-vol-v1-csi300-csi500-hold20
+      holding_period: 20
+      purpose: hold_period_sensitivity
+
+high_vol_gate:
+  source: ${HIGH_VOL_GATE_PATH}
+  default_gate_date: signal_date
+  trade_date_gate_allowed: false
+
+execution:
+  execution_assumption_path: artifacts/execution_spike/execution_assumption.yml
+  allowed_execution_labels:
+    - t_plus_1_open_auction_verified
+    - minute_next_bar_verified
+    - daily_current_bar_fallback
+  block_main_backtest_without_execution_spike: true
+  cost_pressure_matrix:
+    - label: cost_10bp
+      slippage_bps: 10
+      stock_commission_multiplier: 1.0
+      tax_multiplier: 1.0
+    - label: cost_20bp
+      slippage_bps: 20
+      stock_commission_multiplier: 1.0
+      tax_multiplier: 1.0
+    - label: cost_30bp
+      slippage_bps: 30
+      stock_commission_multiplier: 1.0
+      tax_multiplier: 1.0
+    - label: cost_50bp
+      slippage_bps: 50
+      stock_commission_multiplier: 1.0
+      tax_multiplier: 1.0
+
+benchmark:
+  qlib_code: SH000300
+  rqalpha_code: 000300.XSHG

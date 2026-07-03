@@ -1,0 +1,19 @@
+daily_update:
+  bundle_dir: ${RQALPHA_BUNDLE_ROOT}
+  benchmark: 000300.XSHG
+  target_latest_trade_date_policy: latest_available_from_rqdatac
+  rqdatac_credential_source: env:RQDATAC_URI_or_local_rqdatac_config
+  concurrency: 2
+  compression: true
+  dry_run: true
+  field_mapping_path: config/data_sources/rqalpha_to_warehouse_field_mapping.yml
+  candidate_warehouse_dir: data/warehouse/rqalpha_derived_candidate
+  candidate_provider_dir: data/qlib_bin/rqalpha_derived_candidate
+  active_snapshot_path: ${RQALPHA_DAILY_UPDATE_ACTIVE_SNAPSHOT}
+  log_dir: ${RQALPHA_DAILY_UPDATE_LOG_DIR}
+  report_json: artifacts/data_updates/rqalpha_daily_update_report.json
+  report_md: artifacts/data_updates/rqalpha_daily_update_report.md
+  notes:
+    - RQDatac 凭证不得写入 Git；本配置只记录凭证来源说明。
+    - 默认 dry-run 不联网、不修改 bundle、不晋升 active snapshot。
+    - 正式更新需显式传入 --execute-bundle-update；晋升需额外传入 --refresh-snapshot --promote-active。

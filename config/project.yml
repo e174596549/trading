@@ -1,0 +1,41 @@
+project_name: trading-research
+active_change: build-qlib-rqalpha-research-system
+default_experiment: frozen_signal_to_rqalpha_mvp
+mvp_stage: MVP-0
+warehouse_validation_mode: mvp_frozen_signal
+
+external_resources_config: config/external_resources.example.yml
+source_audit_output: artifacts/environment/source_audit.json
+
+outputs:
+  bridge_dir: data/bridge
+  artifact_dir: artifacts
+  execution_spike_dir: artifacts/execution_spike
+  report_dir: artifacts/reports
+
+stage_gates:
+  mvp0_required:
+    - source_audit
+    - execution_spike_report
+    - execution_assumption
+  mvp1_required:
+    - frozen_score
+    - high_vol_gate
+    - dim_instrument
+    - trading_calendar
+    - daily_status
+    - rqalpha_data_coverage_report
+  mvp2_data_source_switch_required:
+    - rqalpha_bundle_manifest
+    - rqalpha_parquet_warehouse
+    - rqalpha_derived_qlib_provider
+    - rqalpha_derived_provider_smoke
+    - training_data_lineage_gate
+  mvp2_daily_update_required:
+    - daily_update_dry_run
+    - rqalpha_update_bundle_audit
+    - post_update_bundle_validation
+    - rqalpha_parquet_warehouse_candidate
+    - rqalpha_derived_qlib_provider_candidate
+    - active_snapshot_promotion
+    - latest_training_data_lineage_gate

@@ -1,0 +1,153 @@
+mapping_version: rqalpha_bundle_v1
+source: RQAlpha bundle
+purpose: "将 RQAlpha bundle 作为后续 Qlib 训练和 RQAlpha 回测的唯一行情上游。"
+default_adjustment_policy: "使用 ex_cum_factor.h5 生成 Qlib factor；价格字段保持 RQAlpha 原始日线口径，训练前必须记录是否前复权或后复权。"
+default_status_policy: "停牌来自 suspended_days.h5，ST 来自 st_stock_days.h5，涨跌停来自股票/基金日线 limit_up 和 limit_down 字段。"
+warehouse_tables:
+  dim_instrument:
+    source_files:
+      - instruments.pk
+    fields:
+      instrument_id:
+        source: instruments.pk.order_book_id
+        status: direct
+        note: "使用 RQAlpha order_book_id 作为统一 instrument_id。"
+      rqalpha_code:
+        source: instruments.pk.order_book_id
+        status: direct
+        note: "保持 000001.XSHE / 600000.XSHG 格式。"
+      qlib_code:
+        source: instruments.pk.order_book_id
+        status: derived
+        note: "XSHG -> SHxxxxxx，XSHE -> SZxxxxxx。"
+      exchange:
+        source: instruments.pk.exchange
+        status: direct
+        note: "RQAlpha exchange 字段。"
+      list_date:
+        source: instruments.pk.listed_date
+        status: direct
+        note: "字段存在，但需处理 0000-00-00 等异常日期。"
+      delist_date:
+        source: instruments.pk.de_listed_date
+        status: direct
+        note: "字段存在，但需处理 0000-00-00。"
+      instrument_type:
+        source: instruments.pk.type
+        status: direct
+        note: "股票为 CS，指数/基金/期货保留各自类型。"
+      is_active:
+        source: instruments.pk.status
+        status: derived
+        note: "status == Active 派生。"
+  trading_calendar:
+    source_files:
+      - trading_dates.npy
+    fields:
+      trade_date:
+        source: trading_dates.npy
+        status: direct
+        note: "YYYYMMDD int 转 YYYY-MM-DD。"
+  daily_bar:
+    source_files:
+      - stocks.h5
+      - indexes.h5
+      - funds.h5
+      - futures.h5
+    fields:
+      open:
+        source: "*.h5.open"
+        status: direct
+        note: "股票/指数/基金/期货均可映射，期货需额外处理 settlement。"
+      high:
+        source: "*.h5.high"
+        status: direct
+        note: "直接映射。"
+      low:
+        source: "*.h5.low"
+        status: direct
+        note: "直接映射。"
+      close:
+        source: "*.h5.close"
+        status: direct
+        note: "直接映射。"
+      prev_close:
+        source: "*.h5.prev_close"
+        status: direct
+        note: "可用于涨跌幅和复权校验。"
+      volume:
+        source: "*.h5.volume"
+        status: direct
+        note: "直接映射；单位需在数值对照中确认。"
+      money:
+        source: "*.h5.total_turnover"
+        status: derived
+        note: "Qlib money 对应 RQAlpha total_turnover，单位需在 10.8 数值对照中确认。"
+      vwap:
+        source: "*.h5.total_turnover / *.h5.volume"
+        status: derived
+        note: "当 volume > 0 时派生；停牌或零成交日需置空或沿用明确策略。"
+      factor:
+        source: ex_cum_factor.h5.ex_cum_factor
+        status: derived
+        note: "Qlib factor 由 ex_cum_factor 派生，复权方向必须在 provider 导出元数据中记录。"
+      limit_up:
+        source: stocks.h5.limit_up
+        status: direct
+        note: "指数不一定存在涨跌停字段。"
+      limit_down:
+        source: stocks.h5.limit_down
+        status: direct
+        note: "指数不一定存在涨跌停字段。"
+  daily_status:
+    source_files:
+      - suspended_days.h5
+      - st_stock_days.h5
+      - stocks.h5
+    fields:
+      is_suspended:
+        source: suspended_days.h5
+        status: direct
+        note: "按证券对应停牌日期集合派生布尔值。"
+      is_st:
+        source: st_stock_days.h5
+        status: direct
+        note: "按证券对应 ST 日期集合派生布尔值。"
+      is_limit_up:
+        source: stocks.h5.close >= stocks.h5.limit_up
+        status: derived
+        note: "需在数值对照中确认价格精度和停牌日处理。"
+      is_limit_down:
+        source: stocks.h5.close <= stocks.h5.limit_down
+        status: derived
+        note: "需在数值对照中确认价格精度和停牌日处理。"
+      turnover:
+        source: "daily_bar.money / 可用流通市值"
+        status: missing_blocker
+        note: "RQAlpha bundle 当前未确认可提供流通市值；低换手过滤在 full_research 下阻塞或需外部补充。"
+      listed_days:
+        source: trading_calendar - instruments.pk.listed_date
+        status: derived
+        note: "由交易日历和上市日派生。"
+  corporate_action:
+    source_files:
+      - dividends.h5
+      - split_factor.h5
+      - ex_cum_factor.h5
+    fields:
+      dividend_cash_before_tax:
+        source: dividends.h5.dividend_cash_before_tax
+        status: direct
+        note: "保留公告日、除权日和发放日。"
+      split_factor:
+        source: split_factor.h5.split_factor
+        status: direct
+        note: "用于拆股事件记录。"
+      ex_cum_factor:
+        source: ex_cum_factor.h5.ex_cum_factor
+        status: direct
+        note: "用于派生 Qlib factor。"
+known_gaps:
+  - "行业、历史指数成分和 PIT 基本面不由当前 RQAlpha bundle 完整提供，full_research 仍需外部数据源或单独补充。"
+  - "turnover 低换手过滤需要确认分母字段，当前映射将其列为 full_research blocker。"
+  - "价格、成交量、money、factor 的单位和复权方向必须通过 RQAlpha 派生 provider 加载验收和后续小样本复核确认。"

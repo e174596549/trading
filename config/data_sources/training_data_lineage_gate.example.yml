@@ -1,0 +1,19 @@
+# 新 Qlib 训练实验的数据源血缘准入门示例。
+# 训练 provider 必须是 RQAlpha bundle 派生 Qlib provider，且两个 rqalpha_bundle_manifest_sha256 必须一致。
+training_provider:
+  provider_kind: rqalpha_derived_qlib_provider
+  provider_id: rqalpha-derived-qlib-provider-example
+  rqalpha_bundle_manifest_sha256: "<rqalpha_bundle_manifest_sha256>"
+  warehouse_snapshot_id: "<warehouse_snapshot_id>"
+  qlib_provider_export_id: "<qlib_provider_export_id>"
+  data_freshness_policy: latest
+  latest_trade_date: "<latest_trade_date>"
+  active_manifest_sha256: "<active_manifest_sha256>"
+  active_warehouse_snapshot_id: "<active_warehouse_snapshot_id>"
+  active_qlib_provider_export_id: "<active_qlib_provider_export_id>"
+backtest_bundle:
+  rqalpha_bundle_manifest_sha256: "<rqalpha_bundle_manifest_sha256>"
+daily_update:
+  audit_path: "<artifacts/data_updates/rqalpha_daily_update_report.json>"
+uses_latest_data: true
+result_scope: quasi_trading

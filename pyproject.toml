@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trading-research"
+version = "0.1.0"
+description = "Qlib + RQAlpha 个人 A 股量化研究工程"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.24,<2.0",
+  "pandas>=2.0",
+  "pyarrow>=14",
+  "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+research = [
+  "pyqlib",
+  "lightgbm",
+  "scikit-learn",
+  "scipy",
+  "tushare",
+]
+backtest = [
+  "rqalpha",
+  "duckdb",
+  "polars",
+  "h5py>=3",
+]
+report = [
+  "matplotlib",
+  "plotly",
+]
+dev = [
+  "pytest>=8",
+  "black>=24",
+]
+
+[project.scripts]
+trading-source-audit = "trading_research.tools.source_audit:main"
+trading-execution-spike = "trading_research.tools.execution_spike:main"
+trading-import-frozen-score = "trading_research.tools.import_frozen_score:main"
+trading-register-qlib-provider = "trading_research.tools.register_qlib_provider:main"
+trading-rqalpha-coverage-report = "trading_research.tools.rqalpha_coverage_report:main"
+trading-import-high-vol-gate = "trading_research.tools.import_high_vol_gate:main"
+trading-build-frozen-top5-portfolio = "trading_research.tools.build_frozen_top5_portfolio:main"
+trading-run-frozen-backtest = "trading_research.tools.run_frozen_backtest:main"
+trading-build-frozen-backtest-report = "trading_research.tools.build_frozen_backtest_report:main"
+trading-rqalpha-bundle-manifest = "trading_research.tools.rqalpha_bundle_manifest:main"
+trading-build-rqalpha-warehouse = "trading_research.tools.build_rqalpha_warehouse:main"
+trading-export-rqalpha-qlib-provider = "trading_research.tools.export_rqalpha_qlib_provider:main"
+trading-validate-rqalpha-qlib-provider = "trading_research.tools.validate_rqalpha_qlib_provider:main"
+trading-rqalpha-source-switch-report = "trading_research.tools.rqalpha_source_switch_report:main"
+trading-validate-training-data-lineage = "trading_research.tools.validate_training_data_lineage:main"
+trading-rqalpha-daily-update = "trading_research.tools.rqalpha_daily_update:main"
+trading-task-preflight = "trading_research.tools.task_preflight:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 120
+target-version = ["py39"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

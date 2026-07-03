@@ -1,0 +1,53 @@
+.DS_Store
+
+# Python / local runtime
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Local IDE state
+.idea/
+
+# Large or generated quant data
+data/raw/
+data/warehouse/
+data/qlib_bin/
+data/rqalpha_bundle/
+data/bridge/**/*.parquet
+data/bridge/**/*.pkl
+data/bridge/**/*.pickle
+data/bridge/**/*.csv
+data/bridge/**/*.json
+!data/bridge/.gitkeep
+!data/fixtures/**
+
+# Generated experiment artifacts
+artifacts/**
+!artifacts/README.md
+!artifacts/environment/
+!artifacts/environment/.gitkeep
+!artifacts/execution_spike/
+!artifacts/execution_spike/.gitkeep
+!artifacts/reports/
+!artifacts/reports/.gitkeep
+
+# Notebook outputs
+notebooks/outputs/
+
+# Local source archives are kept outside normal commits unless explicitly staged.
+*.zip

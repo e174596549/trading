@@ -1,0 +1,21 @@
+experiment_name: alpha360_rqalpha_derived_baseline
+mvp_stage: P3-PLATFORM
+provider:
+  provider_kind: rqalpha_derived_qlib_provider
+  provider_uri: ${RQALPHA_DERIVED_QLIB_PROVIDER_ROOT}
+  rqalpha_bundle_root: ${RQALPHA_BUNDLE_ROOT}
+  rqalpha_bundle_manifest_sha256: "<rqalpha_bundle_manifest_sha256>"
+  warehouse_snapshot_id: "<warehouse_snapshot_id>"
+  qlib_provider_export_id: "<qlib_provider_export_id>"
+  field_mapping_version: rqalpha_bundle_v1
+training_gate:
+  require_same_rqalpha_bundle_manifest: true
+  forbid_legacy_tushare_qlib_provider: true
+dataset:
+  feature_set: Alpha360
+  label: LABEL5
+  market: csi300_csi500
+  frequency: day
+model:
+  class: LightGBM
+  note: 后续新基线模板，不能作为 MVP-0/MVP-1 完成条件。

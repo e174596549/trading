@@ -1,0 +1,72 @@
+# Qlib 训练模式模板。
+# 默认训练数据源必须来自 RQAlpha bundle 派生 provider，避免训练与回测行情口径不一致。
+
+provider:
+  provider_kind: rqalpha_derived_qlib_provider
+  provider_uri: ${RQALPHA_DERIVED_QLIB_PROVIDER_ROOT}
+  rqalpha_bundle_manifest_sha256: ${RQALPHA_BUNDLE_MANIFEST_SHA256}
+  warehouse_snapshot_id: ${RQALPHA_WAREHOUSE_SNAPSHOT_ID}
+  qlib_provider_export_id: ${RQALPHA_QLIB_PROVIDER_EXPORT_ID}
+  field_mapping_version: ${RQALPHA_FIELD_MAPPING_VERSION}
+  adjustment_policy: post_adjusted_from_rqalpha_bundle
+  status_policy: rqalpha_suspension_st_status
+
+leakage_controls:
+  signal_date_trade_date_policy: signal_date_close_to_next_trade_date
+  infer_processors_must_not_use_label: true
+  fit_processors_on_train_window_only: true
+  datahandler_from_df_is_static: true
+
+modes:
+  single_train_valid_test:
+    description: 单次 train/valid/test 划分，适合小范围 smoke 与首个新基线。
+    train:
+      start: "2020-01-01"
+      end: "2022-12-31"
+    valid:
+      start: "2023-01-01"
+      end: "2023-12-31"
+    test:
+      start: "2024-01-01"
+      end: ${LATEST_TRADE_DATE}
+    recorder:
+      save_model: true
+      save_processor_state: true
+      save_feature_set: true
+      save_label_definition: true
+
+  annual_rolling:
+    description: 年度滚动训练，每个窗口独立保存模型、处理器状态和 recorder。
+    window:
+      train_years: 3
+      valid_months: 6
+      predict_months: 12
+      step_months: 12
+    first_window:
+      train_start: "2017-01-01"
+      predict_start: "2021-01-01"
+    last_predict_end: ${LATEST_TRADE_DATE}
+    recorder:
+      id_template: "{model_name}-{feature_set}-{label_name}-annual-{predict_start}"
+
+  quarterly_rolling:
+    description: 季度滚动训练，每季复用同源 active provider 快照。
+    window:
+      train_years: 3
+      valid_months: 3
+      predict_months: 3
+      step_months: 3
+    first_window:
+      train_start: "2019-01-01"
+      predict_start: "2023-01-01"
+    last_predict_end: ${LATEST_TRADE_DATE}
+    recorder:
+      id_template: "{model_name}-{feature_set}-{label_name}-quarterly-{predict_start}"
+
+required_metadata:
+  - training_provider.provider_kind
+  - training_provider.provider_id
+  - training_provider.rqalpha_bundle_manifest_sha256
+  - training_provider.warehouse_snapshot_id
+  - training_provider.qlib_provider_export_id
+  - backtest_bundle.rqalpha_bundle_manifest_sha256

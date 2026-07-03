@@ -1,0 +1,44 @@
+resources:
+  qlib_project_root: ${QLIB_PROJECT_ROOT}
+  qlib_venv_python: ${QLIB_VENV_PYTHON}
+  rqalpha_bundle_root: ${RQALPHA_BUNDLE_ROOT}
+  rqalpha_bundle_cli_root: ${RQALPHA_BUNDLE_CLI_ROOT}
+  rqalpha_derived_qlib_provider_root: ${RQALPHA_DERIVED_QLIB_PROVIDER_ROOT}
+  rqalpha_daily_update_active_snapshot: ${RQALPHA_DAILY_UPDATE_ACTIVE_SNAPSHOT}
+  rqalpha_daily_update_log_dir: ${RQALPHA_DAILY_UPDATE_LOG_DIR}
+  frozen_strategy_root: ${FROZEN_STRATEGY_ROOT}
+  high_vol_gate_path: ${HIGH_VOL_GATE_PATH}
+  rqalpha_source_zip: ${RQALPHA_SOURCE_ZIP}
+  qlib_source_zip: ${QLIB_SOURCE_ZIP}
+
+daily_update:
+  config_path: config/data_sources/rqalpha_daily_update.example.yml
+  target_latest_trade_date_policy: latest_available_from_rqdatac
+  rqdatac_credential_source: env:RQDATAC_URI_or_local_rqdatac_config
+  dry_run_default: true
+  active_snapshot_path: ${RQALPHA_DAILY_UPDATE_ACTIVE_SNAPSHOT}
+  log_dir: ${RQALPHA_DAILY_UPDATE_LOG_DIR}
+  note: RQDatac URI 或账号密码不得写入 Git；只允许使用环境变量或本机私有配置。
+
+frozen_strategy:
+  strategy_id: alpha_high_vol_v1_gen_003_018_6b83555d
+  validation_strategy_name: frozen-alpha-high-vol-v1-csi300-csi500-hold5
+  main_signal_relative_path: csi300_csi500_replay/signals/gen_003_018_6b83555d_csi300_csi500_test.pkl
+  main_signal_sha256: 79646f9afb73ae9dff023cc8e5d9d7fd6c17e4033cc090be7de76c355a9cb242
+  control_signal_relative_path: signals/test/gen_003_018_6b83555d_label5_test.pkl
+  control_signal_sha256: e71a1db57320a6e4a2d54d403172da150b8e31eea52074fe9353d78257138947
+  label: LABEL5
+  stock_pool: csi300_csi500
+  benchmark: SH000300
+
+high_vol_gate:
+  gate_source: local_q67_market_equal_weight_trailing_volatility_proxy
+  default_gate_date: signal_date
+  trade_date_gate_allowed: false
+  note: 本地 q67 high-vol 代理不等同于冻结归档源项目的 primary_regime=high_vol 原始状态。
+
+git_policy:
+  commit_large_data: false
+  commit_provider: false
+  commit_models: false
+  commit_pickles: false

@@ -1,0 +1,21 @@
+execution_label: daily_current_bar_fallback
+trigger_phase: ON_BAR
+signal_date_policy: signal_date_is_close_after_market
+target_trade_date_policy: trade_date_is_next_trading_date
+order_submit_time: trade_date_bar_event
+fill_price_basis: current_bar_model_price
+valuation_price_basis: current_bar_close_or_model_price
+frequency: 1d
+matching_type: current_bar
+is_t_plus_1: false
+is_open_execution: false
+is_fallback: true
+evidence_paths:
+  execution_spike_report: artifacts/execution_spike/execution_spike_report.md
+  rqalpha_cli_help: artifacts/execution_spike/rqalpha_cli_help.txt
+  source_audit: artifacts/environment/source_audit.json
+  orders: artifacts/execution_spike/orders.csv
+  trades: artifacts/execution_spike/trades.csv
+  prices: artifacts/execution_spike/prices.csv
+notes:
+  - 示例文件只描述字段结构，不代表主回测已通过执行路径 spike。
